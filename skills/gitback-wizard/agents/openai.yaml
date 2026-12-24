@@ -1,0 +1,5 @@
+interface:
+  display_name: "Gitback wizard"
+  short_description: "Build Gitback feedback and bug reports into your app"
+policy:
+  allow_implicit_invocation: true
