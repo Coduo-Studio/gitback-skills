@@ -19,7 +19,7 @@ Read the kit's README (path in `../references/kits.md`) before you copy. It is t
 
 ## 2. Copy
 
-Copy the kit's folders into the Client's app as `../references/kits.md` says, leaving out the tests, test helpers and the fake client. For the Expo and web kits, copy `packages/core/src` into the kit's folder as `gitback-core/`, leave out `*.test.ts`, and rewrite each `@gitback/core` import in the kit to a relative path to that folder. The kit's README points `@gitback/core` at the copy with an alias instead; relative imports keep the TypeScript, bundler and test configs untouched.
+Copy the kit's folders into the Client's app as `../references/kits.md` says, leaving out the tests, test helpers and the fake client. For the Expo and web kits, copy `packages/core/src` into the kit's folder as `gitback-core/`, leave out `*.test.ts`, and rewrite each `@gitback/core` import in the kit to a relative path to that folder's `index.ts`, with the extension, as the kit writes its own imports (`./gitback-core/index.ts`). The kit's README points `@gitback/core` at the copy with an alias instead; relative imports keep the TypeScript, bundler and test configs untouched.
 
 Keep the kit's `THIRD_PARTY_NOTICES.md` where the kit has one.
 
