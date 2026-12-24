@@ -26,7 +26,7 @@ You run four stages in order, each in its own file next to this one. Read a stag
 
 ## Before the Board stage
 
-1. Run `gh repo view --json nameWithOwner,visibility,defaultBranchRef` in the Client's repo for `owner/repo` and whether it is private. Without `gh`, ask the Client. The Board is usually the app's own repo; when the Client names another repo's Board, use that one, and its visibility decides Support.
+1. Find the Board's `owner/repo`: usually the app's own repo (`gh repo view --json nameWithOwner`), or the one the Client names. Without `gh` or a remote, ask the Client. Whether the repo is private comes from `board.status` in the Board stage.
 2. Find the app and its stack, and pick the kit from `references/kits.md`. In a repo with more than one app, ask which one.
 3. Tell the Client, in one message, before you change anything:
    - the kit you will build from, and that it is copied as source, not installed;

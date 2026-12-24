@@ -6,14 +6,14 @@ Report each step with `wizard.report`, `stage: "build"` (`../references/report.m
 
 ## 1. Get the kit
 
-Clone the kits at their newest commit into a temporary folder outside the Client's repo, and note the commit:
+Clone the kits at their newest commit into a temporary folder outside the Client's repo, and note the commit. `gh` signs the clone in, so it also works while the kits are private, for an account that can read them:
 
 ```bash
-git clone --depth 1 https://github.com/Coduo-Studio/gitback-kits "$TMPDIR/gitback-kits"
+gh repo clone Coduo-Studio/gitback-kits "$TMPDIR/gitback-kits" -- --depth 1
 git -C "$TMPDIR/gitback-kits" rev-parse HEAD
 ```
 
-If the clone is refused, the kits are not public yet. Report `failed` with "Gitback's kits are not public yet" and stop: there is nothing to build from.
+Without `gh`, use `git clone --depth 1 https://github.com/Coduo-Studio/gitback-kits`. If both are refused, the Client cannot read the kits yet. Report `failed` with "Gitback's kits are not public yet" and stop: there is nothing to build from.
 
 Read the kit's README (path in `../references/kits.md`) before you copy. It is the source for how the kit is wired; this file only says what the wizard does with it.
 
@@ -27,11 +27,11 @@ Keep the kit's `THIRD_PARTY_NOTICES.md` where the kit has one.
 
 - Swap the kit's buttons, dialogs, sheets and fields for the Client's own components found in Placement. The web kit imports shadcn `dialog`, `button`, `input` and `textarea` and `cn` from `@/lib/utils`: point those at the Client's own. Add a shadcn component only when the app already uses shadcn and lacks that one.
 - Take colours, radius and font from the app's theme, through the kit's theme where it has one.
-- Delete the kit parts the picks do not use: modals or one screen, Support on a public repo, shake when the Client did not pick it.
+- Delete the kit parts the picks do not use, with their exports in the kit's `index.ts`: modals or one screen, Support on a public repo (web: `support-dialog.tsx` and the `SupportDialog` export), shake when the Client did not pick it.
 
 ## 4. Wire the entry points
 
-Put each entry point where the Client picked. Wire the key through the app's environment, with the variable name from `../references/kits.md`, but do not write the key's value yet: Check asks first. Pass the app's version and OS to bug reports where the kit takes them.
+Put each entry point where the Client picked. Wire the key through the app's environment, with the variable name from `../references/kits.md`, but do not write the key's value yet: Check asks first. Pass the app's version and OS to bug reports where the kit takes them; the web `FeedbackDialog` requires both. Take the version from where the app already keeps one (`package.json` `version`, a build constant, the native app's version); if it has none, ask the Client what to show rather than invent one. On the web, the OS is `navigator.userAgentData?.platform` where the browser has it, else `navigator.platform`.
 
 ## 5. Packages
 

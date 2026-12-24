@@ -6,7 +6,7 @@ Report each step with `wizard.report`, `stage: "board"` (`../references/report.m
 
 ## 1. Where the Board stands
 
-Call `board.status` with `repo`. It answers one status and `next`, the one URL to act on.
+Call `board.status` with `repo`. It answers one status, `next`, the one URL to act on, and `private`, which decides Support in step 3.
 
 | Status | Do |
 |---|---|
