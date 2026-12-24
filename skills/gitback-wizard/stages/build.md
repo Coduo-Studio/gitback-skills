@@ -19,11 +19,11 @@ Read the kit's README (path in `../references/kits.md`) before you copy. It is t
 
 ## 2. Copy
 
-Copy the kit's folders into the Client's app as `../references/kits.md` says, leaving out the tests, test helpers and the fake client. For the Expo and web kits, copy `packages/core/src` into the kit's folder as `gitback-core/`, leave out `*.test.ts`, and rewrite each `@gitback/core` import in the kit to a relative path to that folder's `index.ts`, with the extension, as the kit writes its own imports (`./gitback-core/index.ts`). The kit's README points `@gitback/core` at the copy with an alias instead; relative imports keep the TypeScript, bundler and test configs untouched.
+Copy the kit's folders into the Client's app as `../references/kits.md` says, leaving out the tests, test helpers and the fake client. For the Expo and web kits, copy `packages/core/src` into the kit's folder as `gitback-core/`, leave out `*.test.ts`, and rewrite each `@gitback/core` import in the kit to a relative path to that folder's `index.ts`, with the extension, as the kit writes its own imports (`./gitback-core/index.ts`). Relative imports keep the TypeScript, bundler and test configs untouched; an older kit README still shows an alias instead.
 
 The kit and core end their own imports in `.ts` (core's `./generated/v1.ts` too), which compiles only with `allowImportingTsExtensions`. If the app's `tsconfig.json` does not set it, drop the endings across the whole copy, core included, rather than change the config.
 
-Keep the kit's `THIRD_PARTY_NOTICES.md` where the kit has one. If the app will test the dialogs with the real client under jsdom, also take the `Request` stand-in from the web kit's `gitback-client.test.tsx`: jsdom's `FormData` does not fit Node's `Request`, so a post with an image fails without it.
+Keep the kit's `THIRD_PARTY_NOTICES.md` where the kit has one. If the app will test the dialogs with the real client under jsdom, also take the web kit's `Request` stand-in, `JsdomFormRequest` in `jsdom-form-request.ts` (inside `gitback-client.test.tsx` in older kits): jsdom's `FormData` does not fit Node's `Request`, so a post with an image fails without it.
 
 ## 3. Make it theirs
 
@@ -35,7 +35,7 @@ Keep the kit's `THIRD_PARTY_NOTICES.md` where the kit has one. If the app will t
 
 ## 4. Wire the entry points
 
-Put each entry point where the Client picked. Wire the key through the app's environment, with the variable name from `../references/kits.md`, but do not write the key's value yet: Check asks first. Pass the app's version and OS to bug reports where the kit takes them; the web `FeedbackDialog` requires both. Take the version from where the app already keeps one (`package.json` `version`, a build constant, the native app's version); if it has none, ask the Client what to show rather than invent one. On the web, the OS is `navigator.userAgentData?.platform` where the browser has it, else `navigator.platform` named for people (`MacIntel` is macOS, `Win32` is Windows); browsers give no reliable OS version, so send the name alone. On desktop, ask the shell: Tauri's OS plugin, or Electron's `process.getSystemVersion()`, which also give the version.
+Put each entry point where the Client picked. Wire the key through the app's environment, with the variable name from `../references/kits.md`, but do not write the key's value yet: Check asks first. If the app has accounts, call the client's `identify(userId)` after sign-in and, where the kit has it, `signOutOfGitback(gitback)` on sign-out, which clears the user id and the remembered reply email; without it, the next person on that device posts as the last one. Pass the app's version and OS to bug reports where the kit takes them; the web `FeedbackDialog` requires both. Take the version from where the app already keeps one (`package.json` `version`, a build constant, the native app's version); if it has none, ask the Client what to show rather than invent one. On the web, the OS is `navigator.userAgentData?.platform` where the browser has it, else `navigator.platform` named for people (`MacIntel` is macOS, `Win32` is Windows); browsers give no reliable OS version, so send the name alone. On desktop, ask the shell: Tauri's OS plugin, or Electron's `process.getSystemVersion()`, which also give the version.
 
 ## 5. Packages
 
