@@ -3,8 +3,11 @@
  * Reads a repository the way Gitback's Roadmap reads it, and applies an
  * approved lane plan as labels, under whoever `gh` is signed in as.
  *
- *   node gitback-roadmap.mjs open  <owner/repo>              the Open lane, with evidence per item
- *   node gitback-roadmap.mjs apply <plan.json> [--dry-run]   show the change and the undo; without --dry-run, make it
+ *   node gitback-roadmap.mjs open  <owner/repo> [--support-label <name>]              the Open lane, with evidence per item
+ *   node gitback-roadmap.mjs apply <plan.json> [--dry-run] [--support-label <name>]   show the change and the undo; without --dry-run, make it
+ *
+ * The Support label is a Board setting on the Dashboard, `support` unless the
+ * Client renamed it there.
  *
  * Plan file:
  *   { "repo": "owner/repo", "items": [ { "number": 12, "lane": "planned", "reason": "..." } ] }
@@ -14,8 +17,8 @@
  *
  * The rules below are ported from Gitback's roadmap code.
  * The Board reads OPEN Issues only; a lane is decided by labels alone; Open is
- * an open Issue carrying no lane label (canonical or mapped) and not the
- * Support label. Change both together.
+ * an open Issue carrying none of the three lane labels and not the Support
+ * label. Change both together.
  */
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
@@ -40,78 +43,25 @@ function gh(args, { allow404 = false } = {}) {
 
 const q = (s) => (/^[\w./:-]+$/.test(s) ? s : `'${s.replaceAll("'", `'\\''`)}'`);
 
-// ---------------------------------------------------------------- config
-
-/**
- * Just enough YAML for the two blocks the Roadmap reads from
- * `.gitback/config.yml`: `roadmapLabels` (status -> label) and `support.label`,
- * plus `modules.roadmap`. Block or inline-map form. Anything else in the file
- * is ignored, as Gitback ignores it.
- */
-export function parseConfig(text) {
-  const blocks = {};
-  let current = null;
-  for (const raw of text.split(/\r?\n/)) {
-    const line = raw.replace(/\s+#.*$/, "");
-    if (!line.trim() || line.trim().startsWith("#")) continue;
-    const top = line.match(/^([A-Za-z_][\w-]*):\s*(.*)$/);
-    if (top) {
-      current = top[1];
-      blocks[current] = {};
-      const inline = top[2].trim();
-      if (inline.startsWith("{") && inline.endsWith("}")) {
-        for (const pair of inline.slice(1, -1).split(",")) {
-          const m = pair.match(/^\s*([^:]+?)\s*:\s*(.*?)\s*$/);
-          if (m) blocks[current][unquote(m[1])] = unquote(m[2]);
-        }
-        current = null;
-      }
-      continue;
-    }
-    const nested = line.match(/^\s+(["']?[^:"']+["']?)\s*:\s*(.*?)\s*$/);
-    if (nested && current) blocks[current][unquote(nested[1])] = unquote(nested[2]);
-  }
-  const mapping = {}; // label -> lane, as Gitback's laneMappingFromConfig builds it
-  for (const [status, label] of Object.entries(blocks.roadmapLabels ?? {})) {
-    if (LANES.includes(status) && label) mapping[label] = status;
-  }
-  return {
-    mapping,
-    supportLabel: blocks.support?.label || "support",
-    roadmapHidden: blocks.modules?.roadmap === "false",
-  };
-}
-
-function unquote(s) {
-  const v = s.trim();
-  return v.length >= 2 && /^(["']).*\1$/.test(v) ? v.slice(1, -1) : v;
-}
-
 // ---------------------------------------------------------------- repo
 
-function readRepo(repo) {
+function readRepo(repo, supportLabel) {
   const info = JSON.parse(gh(["repo", "view", repo, "--json", "nameWithOwner,visibility,viewerPermission"]));
-  const raw = gh(["api", `repos/${info.nameWithOwner}/contents/.gitback/config.yml`, "--jq", ".content"], { allow404: true });
-  const config = raw ? parseConfig(Buffer.from(raw.trim(), "base64").toString("utf8")) : parseConfig("");
-  const laneLabel = { ...CANONICAL };
-  for (const [label, lane] of Object.entries(config.mapping)) laneLabel[lane] = label;
-  const allLaneLabels = new Set([...Object.values(CANONICAL), ...Object.keys(config.mapping)]);
+  const allLaneLabels = new Set(Object.values(CANONICAL));
   const existing = new Set(JSON.parse(gh(["label", "list", "-R", info.nameWithOwner, "--limit", "1000", "--json", "name"])).map((l) => l.name));
-  return { ...info, hasConfig: Boolean(raw), ...config, laneLabel, allLaneLabels, existing };
+  return { ...info, supportLabel, laneLabel: CANONICAL, allLaneLabels, existing };
 }
 
 function header(r) {
   const out = [
     `repo        ${r.nameWithOwner} (${r.visibility.toLowerCase()})`,
     `you         ${r.viewerPermission}${WRITE_PERMS.has(r.viewerPermission) ? "" : "  <- no write access: apply will refuse"}`,
-    `config      ${r.hasConfig ? ".gitback/config.yml found" : "no .gitback/config.yml (canonical labels)"}${r.roadmapHidden ? "; modules.roadmap is false, Visitors do not see the Roadmap" : ""}`,
   ];
   for (const lane of LANES) {
     const label = r.laneLabel[lane];
-    const mapped = label !== CANONICAL[lane];
-    out.push(`lane        ${lane.padEnd(12)} <- ${q(label)}${mapped ? " (Client mapping)" : ""}${r.existing.has(label) ? "" : mapped ? "  MISSING" : "  (not created yet)"}`);
+    out.push(`lane        ${lane.padEnd(12)} <- ${q(label)}${r.existing.has(label) ? "" : "  (not created yet)"}`);
   }
-  out.push(`hidden      issues labelled ${q(r.supportLabel)} (Support threads)`);
+  out.push(`hidden      issues labelled ${q(r.supportLabel)} (Support threads; if the Client renamed the Support label on the Dashboard, pass --support-label)`);
   return out.join("\n");
 }
 
@@ -170,8 +120,8 @@ export function evidenceFor(issue, repo, now = Date.now()) {
   return { prs, commits, active, due, hint };
 }
 
-function cmdOpen(repoArg) {
-  const r = readRepo(repoArg);
+function cmdOpen(repoArg, supportLabel) {
+  const r = readRepo(repoArg, supportLabel);
   const [owner, name] = r.nameWithOwner.split("/");
   const lines = gh(["api", "graphql", "--paginate", "-F", `owner=${owner}`, "-F", `name=${name}`, "-f", `query=${ISSUES_QUERY}`, "--jq", ".data.repository.issues.nodes[]"]);
   const issues = lines.split("\n").filter(Boolean).map((l) => JSON.parse(l));
@@ -218,7 +168,7 @@ function cmdOpen(repoArg) {
 
 // ---------------------------------------------------------------- apply
 
-function cmdApply(planPath, dryRun) {
+function cmdApply(planPath, dryRun, supportLabel) {
   const plan = JSON.parse(readFileSync(planPath, "utf8"));
   if (!plan.repo || !Array.isArray(plan.items) || plan.items.length === 0) throw new Error("plan needs repo and a non-empty items list");
   const seen = new Set();
@@ -228,7 +178,7 @@ function cmdApply(planPath, dryRun) {
     if (seen.has(item.number)) throw new Error(`#${item.number} is in the plan twice`);
     seen.add(item.number);
   }
-  const r = readRepo(plan.repo);
+  const r = readRepo(plan.repo, supportLabel);
   console.log(header(r));
 
   const changes = [];
@@ -247,8 +197,6 @@ function cmdApply(planPath, dryRun) {
   }
 
   const toCreate = [...new Set(changes.flatMap((c) => c.add))].filter((l) => !r.existing.has(l));
-  const missingMapped = toCreate.filter((l) => !Object.values(CANONICAL).includes(l));
-  if (missingMapped.length) throw new Error(`.gitback/config.yml maps a lane to ${missingMapped.map(q).join(", ")}, which the repo does not have. Ask the Client to create it or fix the mapping; this script creates only Gitback's own three labels.`);
 
   console.log(`\n${dryRun ? "WOULD CHANGE" : "CHANGING"} ${changes.length} issue(s):`);
   for (const c of changes) {
@@ -260,7 +208,6 @@ function cmdApply(planPath, dryRun) {
   if (r.visibility === "PRIVATE" && changes.some((c) => c.lane !== "open")) {
     console.log("\nPRIVATE REPO: a lane label shows the Issue's title, body and votes to everyone who can see the Board once it is published.");
   }
-  if (r.roadmapHidden) console.log("\nNOTE: modules.roadmap is false, so Visitors will not see these lanes until the Client turns the Roadmap on.");
 
   const run = (cs) => editCommands(r.nameWithOwner, cs, (c) => ({ add: c.add, remove: c.remove }));
   const undo = (cs, created) => [
@@ -327,11 +274,14 @@ function editCommands(repo, changes, keyOf) {
 
 const isMain = process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href;
 const [command, target, ...flags] = isMain ? process.argv.slice(2) : [];
+const supportAt = flags.indexOf("--support-label");
+const supportLabel = supportAt === -1 ? "support" : flags[supportAt + 1];
 if (isMain) try {
-  if (command === "open" && target) cmdOpen(target);
-  else if (command === "apply" && target) cmdApply(target, flags.includes("--dry-run"));
+  if (!supportLabel) throw new Error("--support-label needs a label name");
+  if (command === "open" && target) cmdOpen(target, supportLabel);
+  else if (command === "apply" && target) cmdApply(target, flags.includes("--dry-run"), supportLabel);
   else {
-    console.error("usage: gitback-roadmap.mjs open <owner/repo> | apply <plan.json> [--dry-run]");
+    console.error("usage: gitback-roadmap.mjs open <owner/repo> | apply <plan.json> [--dry-run]  [--support-label <name>]");
     process.exit(2);
   }
 } catch (error) {

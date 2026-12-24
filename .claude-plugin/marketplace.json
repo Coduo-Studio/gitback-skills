@@ -7,7 +7,7 @@
       "name": "gitback",
       "source": "./",
       "description": "Fill your Gitback Board from your own repository: FAQ, changelog and roadmap, each as a pull request you review.",
-      "version": "0.1.0"
+      "version": "0.2.0"
     }
   ]
 }

@@ -15,6 +15,7 @@
  */
 import { readdirSync, readFileSync, statSync, writeFileSync, existsSync } from "node:fs";
 import { join, relative, sep } from "node:path";
+import { pathToFileURL } from "node:url";
 
 // ---------------------------------------------------------------- contract
 
@@ -156,7 +157,6 @@ function check(root) {
 // Everything below matches the server's renderReadmeIndex byte for byte.
 
 const README_PATH = "README.md";
-const CONFIG_PATH = "config.yml";
 const FAQ_PATH = /^faq\/[^/]+\.md$/;
 const HELP_PATH = /^help\/[^/]+\.md$/;
 const HELP_COLLECTIONS_PATH = "help/collections.yml";
@@ -173,16 +173,17 @@ it all keeps working as documentation.
 
 ## What is here
 
-- \`config.yml\` — which discussion category feeds which part of the board, how
-  roadmap labels map to lanes, and the Support settings.
 - \`faq/\` — one markdown file per question. The filename is the question's slug; the
   frontmatter at the top holds the question text, its order, tags, the date it was last
   updated and the discussion it was promoted from. The body is the answer.
 - \`help/\` — one markdown file per help article, named by its slug, with its title and
   tags in the frontmatter. \`help/collections.yml\`, when present, lists the curated
   collections and the articles in each, in order.
-- \`support/replies/\` — one markdown file per canned Support reply. A title line in
+- \`support/replies/\` — one markdown file per Saved reply. A title line in
   the frontmatter names it; otherwise the filename does. The body is the reply.
+- \`support/auto-reply.md\` — the auto-reply added to the email an End User gets when
+  they open a Support thread.
+- \`theme/\` — the board's logos, as PNG files.
 - \`README.md\` — this file.
 
 ## Editing by hand
@@ -208,7 +209,7 @@ function byOrderThenPath(a, b) {
   return byPath(a, b);
 }
 
-function renderReadmeIndex(entries) {
+export function renderReadmeIndex(entries) {
   const faq = [];
   const skipped = [];
   for (const entry of entries.filter((e) => FAQ_PATH.test(e.path))) {
@@ -231,7 +232,7 @@ function renderReadmeIndex(entries) {
 
   const lines = [];
   for (const path of other) {
-    lines.push(path === CONFIG_PATH ? `- [\`${path}\`](${path}) — board configuration` : `- [\`${path}\`](${path})`);
+    lines.push(`- [\`${path}\`](${path})`);
   }
   if (faq.length > 0 || skipped.length > 0) {
     lines.push("", "### FAQ", "");
@@ -261,13 +262,14 @@ function writeIndex(root) {
 
 // --------------------------------------------------------------------- cli
 
-const [command, root = process.cwd()] = process.argv.slice(2);
-if (command === "check") {
+const isMain = process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href;
+const [command, root = process.cwd()] = isMain ? process.argv.slice(2) : [];
+if (isMain && command === "check") {
   process.exit(check(root) ? 0 : 1);
-} else if (command === "index") {
+} else if (isMain && command === "index") {
   if (!check(root)) process.exit(1);
   writeIndex(root);
-} else {
+} else if (isMain) {
   console.log("usage: gitback-faq.mjs check|index [repo-root]");
   process.exit(2);
 }
