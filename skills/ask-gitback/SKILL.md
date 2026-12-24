@@ -1,12 +1,11 @@
 ---
 name: ask-gitback
-description: Ask how to get something onto your Gitback Board, or what to run next. A router over the Gitback skills and the Gitback MCP server.
-disable-model-invocation: true
+description: Set up Gitback for a repo, including one with no Board yet, or ask how to get something onto a Gitback Board and what to run next. A router over the Gitback skills and the Gitback MCP server. Use when the user says "set up Gitback", "claim my Gitback Board", "hide a section on my Board", or asks why a Board section is empty.
 ---
 
 # Ask Gitback
 
-The person asking is a **Client**: a GitHub account with write access to a repo that has a [Gitback](https://gitback.us) Board. The Board is built live from that repo, so every answer is a change in the repo or a call to Gitback's MCP server, never data typed into Gitback. Your job is to **route**: name the one skill or tool that fits, say why, and offer to run it.
+The person asking is a **Client**: a GitHub account with write access to a repo that has, or is about to claim, a [Gitback](https://gitback.us) Board. The Board is built live from that repo, so every answer is a change in the repo or a call to Gitback's MCP server, never data typed into Gitback. Your job is to **route**: name the one skill or tool that fits, say why, and offer to run it.
 
 Before you state what a skill does, or tell the Client a step can be skipped, read that skill's `SKILL.md` (paths below, relative to this skill's folder). The summaries here are for orientation only.
 
@@ -16,6 +15,8 @@ Words the Client will see on the Board: a **Module** is one of the Board's secti
 
 | The Client wants | Route |
 |---|---|
+| A Board for a repo that has none yet | [No Board yet](#no-board-yet), below |
+| To hide or show a Module | The Sections switches on the Board's Dashboard, or `board.configure` |
 | Answers on the FAQ, or a refresh after a release | `/gitback-faq` (`../gitback-faq/SKILL.md`) |
 | Entries on the changelog | `/gitback-changelog` (`../gitback-changelog/SKILL.md`) |
 | Open Issues sorted into roadmap lanes | `/gitback-roadmap` (`../gitback-roadmap/SKILL.md`) |
@@ -23,19 +24,38 @@ Words the Client will see on the Board: a **Module** is one of the Board's secti
 
 Each skill ends in a pull request or an approved batch the Client reviews. They work on any repo with `git` and `gh`; none of them needs the MCP server.
 
+## No Board yet
+
+Do this first when `board.status` answers `unclaimed` or `not-found`, or `board.get` answers `not-a-board` for a repo the Client owns. The skills fill a Board; none of them creates one.
+
+With the MCP server connected, call `board.status` and follow its `next` URL: `board.claim`, `board.configure` and `board.publish` do the rest as the Client, and each answers with the one URL a person must open when a step needs them (sign-in, a Plan, the GitHub App).
+
+Without it, give the Client these steps. You cannot sign in for them.
+
+1. Sign in with GitHub and claim the Board. Public repo: open `https://gitback.us/b/<owner>/<repo>/claim`. Private repo: open `https://gitback.us/api/auth/signin?tier=client-private&next=/b/<owner>/<repo>/claim`, which asks GitHub for access to private repos. A public repo's Board is published as soon as it is claimed; skip to step 5.
+2. Private repo: set the Board up on its Dashboard (`https://gitback.us/b/<owner>/<repo>/dashboard`). It stays unpublished meanwhile.
+3. Private repo: choose a Plan. Pro covers one private repo's Board per account; a second needs Ultimate. A public repo's Board is free.
+4. Private repo: install the Gitback GitHub App on the repo. On a personal repo only its owner can; on an org repo an org admin installs or approves it. Then publish from the Dashboard.
+5. Fill the Board: run the First setup flow below.
+
 ## How each Module fills
 
 - **FAQ:** one Markdown file per answer in `.gitback/faq/<slug>.md` on the default branch. A branch shows at `https://gitback.us/b/<owner>/<repo>/faq/preview/<branch>` before merge, under a "Previewing branch" banner.
 - **Changelog:** the repo's published GitHub Releases, newest first. A draft never shows; a prerelease does.
-- **Roadmap:** open Issues, placed by label: `roadmap: planned`, `roadmap: in progress`, `roadmap: complete`, or the Client's own labels mapped to those lanes under `roadmapLabels:` in `.gitback/config.yml`. An open Issue with no lane label is in the Open lane. A closed Issue leaves the Board.
+- **Roadmap:** open Issues, placed by label: `roadmap: planned`, `roadmap: in progress` or `roadmap: complete`. An open Issue with no lane label is in the Open lane. A closed Issue leaves the Board.
 - **Feedback:** the Discussions in the category the Client mapped to Feedback on their Board's Dashboard (`https://gitback.us/b/<owner>/<repo>/dashboard`).
-- Any Module can be hidden from Visitors with `modules: { <module>: false }` in `.gitback/config.yml`; the Client still sees it.
+- **Hiding a Module:** Feedback, Roadmap, Changelog, FAQ, Help and Support each have a switch under Sections on the Board's Dashboard, there once the Board is claimed. A switch applies at once; the Client still sees a hidden Module. With the MCP server connected, `board.configure` flips the same switches.
+
+## What is safe to delete in `.gitback/`
+
+- `config.yml`: yes. Gitback no longer reads it; Module switches, the Category Mapping and the Support label are Dashboard settings now.
+- A logo at the root of `.gitback/` (`.gitback/<name>.png` or `.svg`): only after checking the Board's Theme settings on the Dashboard, which can still point at it.
 
 ## The flows
 
 A **flow** is a path through the routes.
 
-- **First setup:** `/gitback-faq`, then `/gitback-changelog`, then `/gitback-roadmap`. The FAQ comes first because it fills from the repo with the fewest questions; the roadmap goes last because it asks the Client the most.
+- **First setup:** on a repo with no Board, [No Board yet](#no-board-yet) first. Then `/gitback-faq`, then `/gitback-changelog`, then `/gitback-roadmap`. The FAQ comes first because it fills from the repo with the fewest questions; the roadmap goes last because it asks the Client the most.
 - **Weekly upkeep:** `/gitback-roadmap` to move Issues whose state changed. With the MCP server connected, `insights.demand` and `insights.stale` show which feedback to act on first.
 - **After a release:** publish the GitHub Release (the changelog fills itself), then `/gitback-roadmap` to move what shipped to Complete, then `/gitback-faq` if the release changed install, config or upgrade steps. With the MCP server, `insights.loop` lists shipped work nobody has told the askers about, and `changelog.markShipped` drafts the comment that tells them.
 
@@ -49,11 +69,12 @@ claude mcp add --transport http gitback https://gitback.us/api/mcp
 
 Other hosts take the same URL as a remote MCP server. Reads need no sign-in; a tool that writes as the Client makes the host start Gitback's sign-in.
 
-The server answers for Boards of public repos only, and only while the Board is published. A Board of a private repo answers `not-a-board`.
+The server answers for a Board only while it is published; an unpublished Board answers `not-a-board`, public repo or private. A private repo's Board works once a Client has claimed it, a Plan covers it, the Gitback GitHub App is installed on the repo and the Client has published it; until then `board.get` answers `not-a-board`. Once it is published, the reads answer without the Issues Module or the Open lane, Insights answer only its Client, and the tools that post, Vote or move an item as the signed-in account, `roadmap.setStatus` and `changelog.markShipped` still answer `not-a-board`.
 
 | Tool | Does | Needs |
 |---|---|---|
-| `board.get` | Whether the repo is a Board, claimed or not, each Module's count and newest item, the Category Mapping, and whether the repo files consent is granted. Call it first. | nothing |
+| `board.get` | Whether the repo is a Board, claimed or not, each Module Visitors see with its count and newest item, and the Category Mapping. Call it first. | nothing |
+| `board.status`, `board.claim`, `board.configure`, `board.publish` | Where the caller's Board setup stands and the one URL to act on; claim it; switch Modules and set the Category Mapping; publish it. See [No Board yet](#no-board-yet) | sign-in, write access to the repo |
 | `feedback.list`, `feedback.get` | Feedback items with Votes; one item with its comments | nothing |
 | `roadmap.list` | Issues by lane, with Votes | nothing |
 | `changelog.list` | Releases, each with the roadmap items it closed | nothing |
@@ -72,21 +93,21 @@ To sort many Issues at once, route to `/gitback-roadmap`, not the MCP server: it
 
 ## My Module is empty on the Board
 
-Call `board.get` first if the MCP server is connected: it shows which Modules Visitors see and the consent state. Then match the symptom.
+Call `board.get` first if the MCP server is connected: it shows which Modules Visitors see. Then match the symptom.
 
 | Symptom | Cause | Fix |
 |---|---|---|
 | FAQ empty | No `.gitback/faq/*.md` on the default branch | `/gitback-faq` |
-| FAQ empty, files merged | The Client declined Gitback's repository files when claiming | Allow them from the Dashboard's consent prompt |
 | FAQ entry missing | The file fails Gitback's format | Run the checker in `/gitback-faq` and fix each `error` |
 | FAQ merged, Board unchanged | The Board caches the FAQ for up to an hour | Wait; check the preview link meanwhile |
 | Changelog empty | No Releases, or only drafts | `/gitback-changelog`; publish the draft |
 | Changelog misses a new Release | Cached for up to an hour | Wait |
 | Roadmap all in Open | No Issue carries a lane label | `/gitback-roadmap` |
 | Roadmap missing an Issue | It is closed, or carries the Support label | Reopen it, or remove the Support label |
-| Roadmap ignores the Client's labels | `roadmapLabels:` names a label the repo lacks, or sits off the default branch | Fix `.gitback/config.yml` on the default branch; `/gitback-roadmap` reports `MISSING` labels |
+| Roadmap ignores the Client's labels | Only `roadmap: planned`, `roadmap: in progress` and `roadmap: complete` place an Issue | `/gitback-roadmap` moves Issues onto them |
 | Feedback empty, Discussions full | Feedback is mapped to a different category | Pick the category on the Dashboard |
 | Feedback lists open Issues | Discussions are off in the repo, or no category is mapped | Turn Discussions on in the repo settings, then map a category on the Dashboard |
-| A Module missing for Visitors only | `modules: <module>: false` in `.gitback/config.yml`, or the Board is unpublished | Remove the line, or publish the Board from its Sections settings |
-| MCP answers `not-a-board` | The repo is private, the Board is unpublished, or `repo` is misspelled | Use the Board in the browser; check `owner/repo` |
-| Insights answer `unclaimed` | Nobody has claimed the Board | Claim it on the Board |
+| Feedback shows a private repo's Issue titles | On a private repo with Discussions off, Feedback falls back to open Issues, so Visitors see their titles | Before going live, switch Feedback off under Sections on the Dashboard, or turn Discussions on and map a category |
+| A Module missing for Visitors only | Its Sections switch is off on the Dashboard, or the Board is unpublished | Turn the switch on, or publish the Board from the Dashboard |
+| MCP answers `not-a-board` | No Board yet, the Board is unpublished, or `repo` is misspelled. On a published private repo's Board, only the write and link tools answer it | [No Board yet](#no-board-yet); publish from the Dashboard; check `owner/repo` |
+| Insights answer `unclaimed` | Nobody has claimed the Board | [No Board yet](#no-board-yet) |

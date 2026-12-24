@@ -74,8 +74,8 @@ It checks every FAQ file against the format Gitback parses and rewrites `.gitbac
    - **Preview now:** `https://gitback.us/b/<owner>/<repo>/faq/preview/<branch>` shows the Board's FAQ as it will look, read from the branch, under a "Previewing branch" banner. Nothing is published.
    - **Live after merge:** `https://gitback.us/b/<owner>/<repo>/faq`.
 
-   On a private repo the maintainer must be signed in to Gitback to open either link.
+   On a private repo the maintainer must be signed in to Gitback to open either link. A private repo's Board works once a Client has claimed it, a Plan covers it, the Gitback GitHub App is installed on the repo and the Client has published it; until then `board.get` answers `not-a-board`. Once it is published, the reads answer without the Issues Module or the Open lane, Insights answer only its Client, and the tools that post, Vote or move an item as the signed-in account, `roadmap.setStatus` and `changelog.markShipped` still answer `not-a-board`.
 
-Once merged, the answers appear on the Board's FAQ. If they do not, the maintainer declined Gitback's repository files when they claimed the Board; the FAQ reads `.gitback/faq/` only while those are allowed.
+Once merged, the answers appear on the Board's FAQ within the hour it caches them. If the FAQ stays hidden from Visitors, its switch under Sections on the Board's Dashboard is off.
 
 **Done when** the maintainer has the pull request link and both Board links.

@@ -16,9 +16,8 @@ The script is `<this-skill>/scripts/gitback-roadmap.mjs` (Node 18+ and `gh`, no 
 ## 1. Take stock
 
 1. Run `gh repo view --json nameWithOwner` for the canonical `owner/repo`. Without `gh`, or signed out, ask the Client to run `gh auth login` first.
-2. Run `node <this-skill>/scripts/gitback-roadmap.mjs open <owner/repo>`. The header gives the visibility, the signed-in account's permission, the label each lane uses (canonical, or the Client's mapping from `.gitback/config.yml`) and the Support label. Below it: which signal ranks the table (thumbs-up, or last activity when every count is 0), whether any open PR is by a non-maintainer, and the count per hint. The table lists every Issue in Open, ranked, with its thumbs-up count, last real activity, assignees, milestone, same-repo PRs, recent commits naming it, and a `hint`.
+2. Run `node <this-skill>/scripts/gitback-roadmap.mjs open <owner/repo>`. The header gives the visibility, the signed-in account's permission, the label each lane uses and the Support label (`support`, unless the Client renamed it in the Support settings on the Board's Dashboard: then pass `--support-label <name>` to both commands). Below it: which signal ranks the table (thumbs-up, or last activity when every count is 0), whether any open PR is by a non-maintainer, and the count per hint. The table lists every Issue in Open, ranked, with its thumbs-up count, last real activity, assignees, milestone, same-repo PRs, recent commits naming it, and a `hint`.
 3. If the permission is not `WRITE`, `MAINTAIN` or `ADMIN`, stop: tell the Client the labels must be applied by an account with write access, and offer to continue under it.
-4. If a lane is mapped to a label marked `MISSING`, tell the Client and stop until they create it or fix `.gitback/config.yml`.
 
 **Done when** you hold the repo, its visibility, the lane-to-label table, and the Open list.
 
@@ -86,8 +85,8 @@ Recompute the frontier after each answer. Each answer the Client gives is a deci
 3. Show the Client:
    - a table of `#`, title, proposed lane, reason, one row per changed Issue
    - how many Issues stay Open, the internal ones by number, and the signal that ranked them (thumbs-up, or last activity)
-   - the labels that will be created (only the canonical ones a mapping does not cover)
-   - the private-repo or hidden-Roadmap note, if the dry run printed one
+   - the labels that will be created (any of the three lane labels the repo lacks)
+   - the private-repo note, if the dry run printed one, and, if the Roadmap's switch under Sections on the Board's Dashboard is off, that Visitors will not see the lanes until it is on
    - the undo commands, so they know before they approve that the batch can be reversed
 4. Ask for one of: **all**, **some** (by number), or **edited** (a different lane for some). For some or edited, change the plan, run the dry run again and show the new table. Approval covers the table the Client saw, not an earlier one.
 

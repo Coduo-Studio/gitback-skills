@@ -23,11 +23,11 @@ You are working for the Client, a person with write access to the repo. Three ru
 ## 1. Take stock
 
 1. Confirm the working tree is clean. Run `gh repo view --json nameWithOwner,defaultBranchRef,visibility` for the canonical `owner/repo`, the default branch and whether the repo is private. Without `gh`, ask the Client.
-2. Read `.gitback/config.yml` if it exists. `changelog: false` under `modules:` hides the changelog from Visitors; note it for the hand-off.
+2. On a private repo: A private repo's Board works once a Client has claimed it, a Plan covers it, the Gitback GitHub App is installed on the repo and the Client has published it; until then `board.get` answers `not-a-board`. Once it is published, the reads answer without the Issues Module or the Open lane, Insights answer only its Client, and the tools that post, Vote or move an item as the signed-in account, `roadmap.setStatus` and `changelog.markShipped` still answer `not-a-board`. If the Board's changelog says it cannot read the repo, the App is not installed on it; say so in the hand-off.
 
-3. On a private repo, the Board reads Releases through the Gitback GitHub App. If the Board's changelog says it cannot read the repo, the App is not installed on it; say so in the hand-off.
+Whether Visitors see the changelog is the Changelog switch under Sections on the Board's Dashboard, not a file in the repo.
 
-**Done when** you hold `owner/repo`, the default branch and the changelog's on/off state.
+**Done when** you hold `owner/repo` and the default branch.
 
 ## 2. Find the case, with evidence
 
@@ -51,7 +51,7 @@ Then pick the first case that fits:
 
 | Case | Evidence | Go to |
 |---|---|---|
-| **Publishing** | At least one Release that is not a draft | Stop. Tell the Client the Board already shows their Releases, at `https://gitback.us/b/<owner>/<repo>/changelog`, and mention the changelog's on/off state if it is off. Then name the gaps, newer than the latest published Release: drafts (publishing one puts it on the Board) and tags with no Release (forward only: mention them, never fill them). Change nothing. |
+| **Publishing** | At least one Release that is not a draft | Stop. Tell the Client the Board already shows their Releases, at `https://gitback.us/b/<owner>/<repo>/changelog`, and that the Changelog switch under Sections on the Dashboard decides whether Visitors see it. Then name the gaps, newer than the latest published Release: drafts (publishing one puts it on the Board) and tags with no Release (forward only: mention them, never fill them). Change nothing. |
 | **Drafts only** | Releases exist, every one a draft | Stop. Tell the Client the Board shows a Release once it is published, and that their process stops at a draft. Leave their tooling alone. |
 | **B: changelog elsewhere** | A changelog file, a changelog page in the repo's docs, or a link to a hosted changelog | Step 3B |
 | **A: no changelog** | None of the above | Step 3A |
