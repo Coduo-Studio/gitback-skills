@@ -40,7 +40,9 @@ Three questions go through `ask`, so the Client can answer in the progress view 
 | `{ kind: "placement", places: [{ id, name, detail, on }] }` | Placement stage. `id` is your own short name for the place, `name` what the Client sees, `detail` the file or screen, `on` whether you propose it. At most 12. | `{ picks: [<id>, …] }` |
 | `{ kind: "key", file, variable }` | Check stage, before writing the key | `{ choice: "write" }` or `{ choice: "copy" }` |
 
-Ask the same question in the chat too, then end your turn. When the Client next writes, call `wizard.report` again with the same `stage`, `status: "waiting"` and no `ask`: its answer carries `ask.answer` once they answered in the view. An answer in the chat counts just as much. Take whichever came, and if both came and differ, ask which one stands. When the answer came in the chat, the view cannot know it: on your next report send `ask: null`, which closes the question, and put the answer in `log` ("Client answered in the chat: Settings").
+Ask the same question in the chat too, then end your turn. When the Client next writes, call `wizard.report` again with the same `stage` and `status: "waiting"`, with no `ask` or the same one: either keeps the question and its answer, and the result carries `ask.answer` once they answered in the view. Sending a different `ask` replaces the question, and an answer given to the old one is then refused. An answer in the chat counts just as much. Take whichever came, and if both came and differ, ask which one stands. Once the question is settled, send `ask: null` on your next report; when the answer came in the chat, put it in `log` ("Client answered in the chat: Settings"), since the view cannot know it.
+
+Pass `installUrl` as `board.inApp` gave it: the tool takes only an `https://github.com/` address.
 
 ## When a tool is missing or refuses
 

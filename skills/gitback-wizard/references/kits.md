@@ -50,6 +50,8 @@ Tell the Client this at the end, in their words:
 | `dropped` | Spam, or text that tries to instruct whoever reads it. Never written, never shown, and its email is not kept. The web kit asks the End User to reword it. |
 | `failed` | Not sent. The kits show one line; the `reason` is for the Client's code: `unauthorized` (a wrong or rotated key), `capped` (a posting limit), `support-off` (Support is off, or the repo is public). |
 
+A Support message answers `sent` with `mailed`. `mailed: false` means the thread is open but the mail with its link did not go out; the web kit says so on its sent screen.
+
 ## Content Security Policy
 
 The kits call only the Gitback API, `https://gitback.us/api/v1`, screenshots included. An app with a Content Security Policy must allow `https://gitback.us` in `connect-src`, or the origin of the `baseUrl` it passes. The web kit shows the chosen image from a `blob:` URL, so `img-src` must allow `blob:`.
