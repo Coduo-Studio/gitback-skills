@@ -18,7 +18,7 @@ Without a key the screens still open; sending needs the key.
 
 ## 3. Write the key, with permission
 
-Ask the Client: "May I write your Gitback publishable key into `<file>`?" Name the file and the variable from `../references/kits.md`. The key is made to ship inside an app; it is not a secret.
+Report `waiting` with `ask: { kind: "key", file, variable }`, and ask in the chat: "May I write your Gitback publishable key into `<file>`?" Name the file and the variable from `../references/kits.md`. The key is made to ship inside an app; it is not a secret. `write` is Yes, `copy` is No.
 
 - **Yes:** write it there. If the app keeps its environment in a secrets manager or a host's settings (Infisical, Doppler, Vercel and the like), do not write it: give the variable name and where it goes, and treat it as a No for the rest of this step.
 - **No:** give the Client this link, where they copy the key from the in-app settings, and the variable it goes in: `https://gitback.us/b/<owner>/<repo>/dashboard?modal=settings&section=in-app`

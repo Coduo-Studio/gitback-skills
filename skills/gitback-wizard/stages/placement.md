@@ -25,7 +25,7 @@ Add these where they fit:
 
 ## 3. Let the Client pick
 
-In a host that draws MCP Apps, show the placement form with your proposals and wait for the picks it returns. Elsewhere, list the proposals numbered in the chat and ask the Client to pick. Report `waiting` while you wait.
+Report `waiting` with `ask: { kind: "placement", places }`: one place per proposal, `on: true` for the ones you recommend. List the same proposals numbered in the chat and ask the Client to pick. Read the answer as `../references/report.md`, "Asking the Client", says.
 
 Take the picks as given. If the Client names a place you did not propose, find it in the code and confirm the file before you go on.
 

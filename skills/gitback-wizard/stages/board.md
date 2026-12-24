@@ -2,7 +2,7 @@
 
 **Done when** in-app feedback is on for the Board, you hold its publishable key, and you know which entry points the Board allows.
 
-Report each step with `wizard.report`, `stage: "board"` (`../references/report.md`). The first call starts the run: give the Client the run's link then.
+Report each step with `wizard.report`, `stage: "board"` (`../references/report.md`). The first call starts the run; send `kit` with it, then call `wizard.show` and give the Client the run's link.
 
 ## 1. Where the Board stands
 
@@ -22,12 +22,12 @@ An unpublished Board is enough for the wizard: do not publish it to finish. What
 
 ## 2. Turn in-app feedback on
 
-In a host that draws MCP Apps, `board.inApp` comes with a form and a Turn on button: show it and wait for the Client to press it. Elsewhere, call `board.inApp` with `repo` yourself; the Client already said yes by starting the wizard.
+Call `board.inApp` with `repo`. The Client already said yes by starting the wizard.
 
 | Answer | Do |
 |---|---|
 | `key` | Keep it. Do not write it anywhere yet: it goes into the Client's files only on their yes, in the Check stage. The same Board answers the same key every time, so you can call again if you lose it. |
-| `needsInstall` with `installUrl` | Report `waiting`: "Install the Gitback App". Give the Client `installUrl` and say it is the one thing they must do. When they say it is installed, call `board.inApp` again. On a personal repo only its owner can install the App; on an org repo an org admin installs or approves it. |
+| `needsInstall` with `installUrl` | Report `waiting`: "Install the Gitback App", with `ask: { kind: "install", installUrl }`. Give the Client `installUrl` in the chat too and say it is the one thing they must do. When they answer `installed`, call `board.inApp` again; on `later`, stop and say the wizard picks up from here when they run it again. On a personal repo only its owner can install the App; on an org repo an org admin installs or approves it. |
 | `plan-required` with `pricingUrl` | Report `waiting`. Give the Client `pricingUrl`. When they say they have chosen a Plan, call again. |
 | any other error | Report `failed` with the error and call once more. If it fails again, give the Client the Dashboard link below and carry on with Placement; you will need the key before the end of Check. |
 

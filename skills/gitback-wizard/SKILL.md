@@ -16,7 +16,7 @@ You run four stages in order, each in its own file next to this one. Read a stag
 
 ## Rules on every stage
 
-- **The Client stays in the chat.** Only a Plan payment and the GitHub App install open a browser. Everything else is a tool call, a form the host draws, or a question in the chat.
+- **The Client stays in the chat.** Only a Plan payment and the GitHub App install open a browser. Everything else is a tool call, an answer in the progress view, or a question in the chat.
 - **Report every step** with `wizard.report`, as `references/report.md` says, so the Client can watch the run in the chat or at `https://gitback.us/b/<owner>/<repo>/wizard`.
 - **Ask before you write the key.** The key goes into the Client's files only on their yes, in the Check stage.
 - **Relay, never decide, a plan rule.** When a tool answers with a plan error, give the Client its pricing URL and wait. Do not tell them what a Plan allows from memory.
