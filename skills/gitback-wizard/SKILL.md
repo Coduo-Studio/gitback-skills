@@ -26,7 +26,7 @@ You run four stages in order, each in its own file next to this one. Read a stag
 
 ## Before the Board stage
 
-1. Run `gh repo view --json nameWithOwner,visibility,defaultBranchRef` in the Client's repo for `owner/repo` and whether it is private. Without `gh`, ask the Client.
+1. Run `gh repo view --json nameWithOwner,visibility,defaultBranchRef` in the Client's repo for `owner/repo` and whether it is private. Without `gh`, ask the Client. The Board is usually the app's own repo; when the Client names another repo's Board, use that one, and its visibility decides Support.
 2. Find the app and its stack, and pick the kit from `references/kits.md`. In a repo with more than one app, ask which one.
 3. Tell the Client, in one message, before you change anything:
    - the kit you will build from, and that it is copied as source, not installed;
@@ -38,7 +38,7 @@ You run four stages in order, each in its own file next to this one. Read a stag
    claude mcp add --transport http gitback https://gitback.us/api/mcp
    ```
 
-   Other hosts take `https://gitback.us/api/mcp` as a remote MCP server. A tool that writes as the Client makes the host start Gitback's sign-in.
+   Other hosts take `https://gitback.us/api/mcp` as a remote MCP server. A tool that writes as the Client makes the host start Gitback's sign-in. A script or a host with no sign-in can send the Client's own GitHub token as the bearer instead: the token `gh auth token` prints, or a classic `ghp_` token. Fine-grained tokens are refused.
 
 Then start the Board stage.
 
