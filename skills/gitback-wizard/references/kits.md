@@ -18,11 +18,11 @@ None fits (a Mac-only SwiftUI app, Flutter, plain JavaScript, Android native): t
 
 | Kit | Copy | Packages to add | Key variable | Shapes |
 |---|---|---|---|---|
-| Expo | `src/kit` from the kit folder; `packages/core/src` to `src/gitback-core` | `npx expo install expo-application expo-crypto expo-image-manipulator expo-image-picker expo-secure-store expo-sensors react-native-view-shot openapi-fetch` (`expo-sensors` only with shake). Then the `expo-image-picker` plugin in `app.json` and a new native build. | `EXPO_PUBLIC_GITBACK_KEY` in `.env.local`, passed to `GitbackProvider` | four modals, or one Feedback & Support screen |
+| Expo | `src/kit` from the kit folder; `packages/core/src` to `src/kit/gitback-core` | `npx expo install expo-application expo-crypto expo-image-manipulator expo-image-picker expo-secure-store expo-sensors react-native-view-shot openapi-fetch` (`expo-sensors` only with shake). Then the `expo-image-picker` plugin in `app.json` and a new native build. | `EXPO_PUBLIC_GITBACK_KEY` in `.env.local`, passed to `GitbackProvider` | four modals, or one Feedback & Support screen |
 | SwiftUI | `Kit/Core` and `Kit/Look` always; `Kit/Modals` or `Kit/Screen` | none | `GitbackClient(key:)`, from a constant or a build setting | four modals, or one Feedback & Support screen |
-| Web | `src/kit` without `fake-client.ts` and the tests; `packages/core/src` beside it | `openapi-fetch` (0.17.0), `lucide-react`. Shadcn `dialog`, `button`, `input`, `textarea` and `cn` only if the app has no components of its own for them. | Vite: `VITE_GITBACK_KEY`. Next.js: `NEXT_PUBLIC_GITBACK_KEY`. Others: the app's own way of passing a public value to the browser. | two dialogs: Feedback & Bugs, and Support |
+| Web | `src/kit` without `fake-client.ts` and the tests; `packages/core/src` to `src/kit/gitback-core` | `openapi-fetch` (0.17.0), `lucide-react`. Shadcn `dialog`, `button`, `input`, `textarea` and `cn` only if the app has no components of its own for them. | Vite: `VITE_GITBACK_KEY`. Next.js: `NEXT_PUBLIC_GITBACK_KEY`. Others: the app's own way of passing a public value to the browser. | two dialogs: Feedback & Bugs, and Support |
 
-For the Expo and web kits, `@gitback/core` is the copied `packages/core/src`, not an npm package. Point the name at the copy in `tsconfig.json` `paths`, and in the bundler where it does not read those (a Vite `resolve.alias`). The copy imports `openapi-fetch` at runtime, so the app must add it even though nothing in the app imports it directly.
+For the Expo and web kits, `@gitback/core` is the copied `packages/core/src`, not an npm package. The wizard rewrites the kit's `@gitback/core` imports to relative paths, so no config file changes. The copy imports `openapi-fetch` at runtime, so the app must add it even though nothing in the app imports it directly.
 
 `baseUrl` (web, Expo) and `baseURL` (SwiftUI) are only for a server other than `https://gitback.us`.
 

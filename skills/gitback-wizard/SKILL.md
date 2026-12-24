@@ -42,6 +42,10 @@ You run four stages in order, each in its own file next to this one. Read a stag
 
 Then start the Board stage.
 
+## When only Build runs
+
+The wizard is for a Client who is in the chat. A run with nobody to ask, or without the Gitback MCP server, can still do the Build stage alone if it is given what the other stages decide: the kit, the Board's `owner/repo` and whether it is private, the entry points and where each goes, and the key's variable name. It skips every report and question, never writes the key's value, and still adds the kit's packages, so the run must be allowed to change the app's dependency file.
+
 ## When a step fails
 
 Report the step as `failed`, with the error in `log`. Say in one line what went wrong and what you will try. If you can fix it, fix it, report `running`, and redo the step. If only the Client can fix it, report `waiting` and say exactly what they must do.

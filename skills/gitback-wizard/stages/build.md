@@ -19,7 +19,7 @@ Read the kit's README (path in `../references/kits.md`) before you copy. It is t
 
 ## 2. Copy
 
-Copy the kit's folders into the Client's app as `../references/kits.md` says, leaving out the tests, test helpers and the fake client. For the Expo and web kits, copy `packages/core/src` beside the kit, leave out `*.test.ts`, and point `@gitback/core` at the copy in the app's TypeScript and bundler config.
+Copy the kit's folders into the Client's app as `../references/kits.md` says, leaving out the tests, test helpers and the fake client. For the Expo and web kits, copy `packages/core/src` into the kit's folder as `gitback-core/`, leave out `*.test.ts`, and rewrite each `@gitback/core` import in the kit to a relative path to that folder. The kit's README points `@gitback/core` at the copy with an alias instead; relative imports keep the TypeScript, bundler and test configs untouched.
 
 Keep the kit's `THIRD_PARTY_NOTICES.md` where the kit has one.
 
@@ -39,13 +39,13 @@ Add the packages from the kit's row in `../references/kits.md` with the app's pa
 
 ## 6. Record the kit's commit
 
-For the Expo and web kits, add this to the app's `package.json`, with the commit from step 1:
+Write `gitback-kit.json` in the kit's folder in the Client's app, with the commit from step 1:
 
 ```json
-"gitback": { "kit": "<web|expo>", "kitCommit": "<commit>" }
+{ "kit": "<web|expo|swiftui>", "commit": "<commit>" }
 ```
 
-A later run compares it with the kits' newest commit to see what changed.
+A later run compares it with the kits' newest commit to see what changed. It sits with the kit, so the wizard touches no dependency or config file of the app for it.
 
 ## 7. Content Security Policy
 
