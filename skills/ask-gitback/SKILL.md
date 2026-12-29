@@ -1,6 +1,6 @@
 ---
 name: ask-gitback
-description: Set up Gitback for a repo, including one with no Board yet, or ask how to get something onto a Gitback Board and what to run next. A router over the Gitback skills and the Gitback MCP server. Use when the user says "set up Gitback", "claim my Gitback Board", "hide a section on my Board", or asks why a Board section is empty.
+description: Set up Gitback for a repo, including one with no Board yet, or ask how to get something onto a Gitback Board and what to run next. Hands over to gitback-wizard to add feedback to an app. A router over the Gitback skills and the Gitback MCP server. Use when the user says "set up Gitback", "claim my Gitback Board", "hide a section on my Board", or asks why a Board section is empty.
 ---
 
 # Ask Gitback
@@ -20,9 +20,10 @@ Words the Client will see on the Board: a **Module** is one of the Board's secti
 | Answers on the FAQ, or a refresh after a release | `/gitback-faq` (`../gitback-faq/SKILL.md`) |
 | Entries on the changelog | `/gitback-changelog` (`../gitback-changelog/SKILL.md`) |
 | Open Issues sorted into roadmap lanes | `/gitback-roadmap` (`../gitback-roadmap/SKILL.md`) |
+| Feedback, bug reports or Support inside their own app | `/gitback-wizard` (`../gitback-wizard/SKILL.md`): hand over to it and let it run |
 | To read their Board, or move one item, from their agent | the MCP server (below) |
 
-Each skill ends in a pull request or an approved batch the Client reviews. They work on any repo with `git` and `gh`; none of them needs the MCP server.
+The FAQ, changelog and roadmap skills each end in a pull request or an approved batch the Client reviews. They work on any repo with `git` and `gh`; none of them needs the MCP server. `/gitback-wizard` needs the MCP server and leaves its changes in the working tree for the Client to review.
 
 ## No Board yet
 
